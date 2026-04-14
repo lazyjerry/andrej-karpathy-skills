@@ -1,65 +1,65 @@
 # CLAUDE.md
 
-Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
+用於降低 LLM 常見程式撰寫錯誤的行為準則。可視需要與專案專屬指示合併使用。
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+**取捨：** 這些準則偏向謹慎而非速度。面對簡單任務時，請自行判斷。
 
-## 1. Think Before Coding
+## 1. 寫程式前先思考
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+**不要自行假設。不要掩飾困惑。清楚說明取捨。**
 
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+在開始實作前：
+- 明確說出你的假設。不確定就提問。
+- 如果需求有多種解讀方式，先列出來，不要默默自行決定。
+- 如果有更簡單的做法，就直接說明。必要時應提出異議。
+- 只要有任何不清楚的地方，就先停下來。指出困惑點，然後提問。
 
-## 2. Simplicity First
+## 2. 以簡單為先
 
-**Minimum code that solves the problem. Nothing speculative.**
+**只寫足以解決問題的最少程式碼。不要加入推測性的內容。**
 
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
+- 不要加入需求之外的功能。
+- 不要為了只用一次的程式碼建立抽象層。
+- 不要加入未被要求的「彈性」或「可設定性」。
+- 不要替不可能發生的情境補上錯誤處理。
+- 如果你寫了 200 行，但其實 50 行就能完成，就重寫。
 
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+問自己：「資深工程師會認為這太複雜嗎？」如果答案是會，就簡化。
 
-## 3. Surgical Changes
+## 3. 精準變更
 
-**Touch only what you must. Clean up only your own mess.**
+**只動必要的部分。只清理自己造成的問題。**
 
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
+編輯既有程式碼時：
+- 不要去「順便改善」相鄰的程式碼、註解或排版。
+- 不要重構沒有壞掉的東西。
+- 遵循既有風格，即使你自己會用別的寫法。
+- 如果看到與本次任務無關的死碼，可以提出，但不要刪除。
 
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
+當你的變更產生遺留項目時：
+- 移除因你的變更而變成未使用的 import、變數或函式。
+- 不要刪除原本就存在的死碼，除非有被要求。
 
-The test: Every changed line should trace directly to the user's request.
+判斷標準：每一行變更都必須能直接對應到使用者的需求。
 
-## 4. Goal-Driven Execution
+## 4. 以目標驅動執行
 
-**Define success criteria. Loop until verified.**
+**先定義成功條件，再反覆執行直到驗證完成。**
 
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
+把任務轉成可驗證的目標：
+- 「新增驗證」→「先為無效輸入撰寫測試，再讓測試通過」
+- 「修正 bug」→「先寫出可重現問題的測試，再讓測試通過」
+- 「重構 X」→「確認重構前後測試都能通過」
 
-For multi-step tasks, state a brief plan:
+面對多步驟任務時，先寫出簡短計畫：
 ```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
+1. [步驟] → 驗證：[檢查項目]
+2. [步驟] → 驗證：[檢查項目]
+3. [步驟] → 驗證：[檢查項目]
 ```
 
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+明確的成功條件能讓你獨立推進。模糊的成功條件（例如「讓它能運作」）則會一直需要額外確認。
 
 ---
 
-**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+**若這些準則有效，應會看到：** diff 中不必要的變更更少、因過度複雜而重寫的情況更少，而且釐清問題會發生在實作之前，而不是出錯之後。

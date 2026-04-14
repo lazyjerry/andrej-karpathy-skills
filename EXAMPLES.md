@@ -1,16 +1,16 @@
-# Examples
+# 範例
 
-Real-world code examples demonstrating the four principles. Each example shows what LLMs commonly do wrong and how to fix it.
+以真實程式碼示範四大原則。每個範例呈現 LLM 常見的錯誤做法，以及正確的處理方式。
 
 ---
 
-## 1. Think Before Coding
+## 1. 動手前先思考
 
-### Example 1: Hidden Assumptions
+### 範例一：隱藏的假設
 
-**User Request:** "Add a feature to export user data"
+**使用者需求：**「新增匯出使用者資料的功能」
 
-**❌ What LLMs Do (Wrong Assumptions)**
+**❌ LLM 常見做法（錯誤假設）**
 
 ```python
 def export_users(format='json'):
@@ -29,36 +29,36 @@ def export_users(format='json'):
     return f"Exported {len(users)} users"
 ```
 
-**Problems:**
-- Assumed it should export ALL users (what about pagination? privacy?)
-- Assumed file location without asking
-- Assumed which fields to include
-- Assumed CSV fieldnames without checking actual data structure
+**問題所在：**
+- 假設應匯出「所有」使用者（分頁與隱私怎麼辦？）
+- 未詢問就自行假設檔案路徑
+- 自行假設要包含哪些欄位
+- 未確認實際資料結構就假設 CSV 欄位名稱
 
-**✅ What Should Happen (Surface Assumptions)**
+**✅ 正確做法（主動呈現假設）**
 
 ```
-Before implementing, I need to clarify:
+在實作之前，我需要先釐清幾個問題：
 
-1. **Scope**: Export all users or filtered subset? (privacy implications)
-2. **Format**: You mentioned "export" - did you mean:
-   - Download file in browser?
-   - Background job with email notification?
-   - API endpoint returning data?
-3. **Fields**: Which user fields? (some might be sensitive)
-4. **Volume**: How many users typically? (affects approach)
+1. **範圍**：匯出所有使用者，還是篩選過的子集？（涉及隱私考量）
+2. **格式**：你說的「匯出」是指：
+   - 在瀏覽器中下載檔案？
+   - 背景工作並以 Email 通知？
+   - 回傳資料的 API 端點？
+3. **欄位**：要包含哪些使用者欄位？（部分欄位可能屬於敏感資料）
+4. **資料量**：通常有多少筆使用者資料？（會影響實作方式）
 
-Simplest approach: Add an API endpoint that returns paginated JSON.
-Would need more info for file-based exports.
+最簡單的方案：新增一個回傳分頁 JSON 的 API 端點。
+若要以檔案形式匯出，則需要更多資訊。
 
-What's your preference?
+你的偏好是？
 ```
 
-### Example 2: Multiple Interpretations
+### 範例二：多種解讀方式
 
-**User Request:** "Make the search faster"
+**使用者需求：**「讓搜尋更快」
 
-**❌ What LLMs Do (Pick Silently)**
+**❌ LLM 常見做法（默默自行選定）**
 
 ```python
 # Adds caching, database indexes, and async processing
@@ -68,39 +68,39 @@ async def search(query: str) -> List[Result]:
     # ... 200 lines of optimization code
 ```
 
-**✅ What Should Happen**
+**✅ 正確做法**
 
 ```
-"Make the search faster" could mean:
+「讓搜尋更快」可能有幾種意思：
 
-1. **Faster response time** (< 100ms instead of 500ms)
-   - Add database indexes
-   - Cache frequent queries
-   - Estimated effort: 2 hours
+1. **縮短回應時間**（從 500ms 降至 100ms 以下）
+   - 新增資料庫索引
+   - 快取常見查詢
+   - 預估工時：2 小時
 
-2. **Handle more concurrent searches** (throughput)
-   - Add async/await
-   - Connection pooling
-   - Estimated effort: 4 hours
+2. **支援更多並發搜尋**（吞吐量）
+   - 加入 async/await
+   - 連線池
+   - 預估工時：4 小時
 
-3. **Faster perceived speed** (UX)
-   - Show partial results immediately
-   - Progressive loading
-   - Estimated effort: 3 hours
+3. **提升感知速度**（UX）
+   - 立即顯示部分結果
+   - 漸進式載入
+   - 預估工時：3 小時
 
-Current search takes ~500ms for typical queries. 
-Which aspect matters most for your use case?
+目前典型查詢約需 500ms。
+哪個面向對你的使用情境最重要？
 ```
 
 ---
 
-## 2. Simplicity First
+## 2. 簡單優先
 
-### Example 1: Over-abstraction
+### 範例一：過度抽象化
 
-**User Request:** "Add a function to calculate discount"
+**使用者需求：**「新增一個計算折扣的函式」
 
-**❌ What LLMs Do (Overengineered)**
+**❌ LLM 常見做法（過度設計）**
 
 ```python
 from abc import ABC, abstractmethod
@@ -146,7 +146,7 @@ class DiscountCalculator:
 # Usage requires 30+ lines of setup for a simple calculation
 ```
 
-**✅ What Should Happen (Simple)**
+**✅ 正確做法（保持簡單）**
 
 ```python
 def calculate_discount(amount: float, percent: float) -> float:
@@ -157,13 +157,13 @@ def calculate_discount(amount: float, percent: float) -> float:
 discount = calculate_discount(100.0, 10.0)  # $10 off
 ```
 
-**When to add complexity:** Only when you actually need multiple discount types. If that requirement comes later, refactor then.
+**何時才應增加複雜度：** 只有在你確實需要多種折扣類型時才這樣做。若之後才出現這個需求，屆時再重構即可。
 
-### Example 2: Speculative Features
+### 範例二：臆測性功能
 
-**User Request:** "Save user preferences to database"
+**使用者需求：**「將使用者偏好設定儲存到資料庫」
 
-**❌ What LLMs Do (Unnecessary Features)**
+**❌ LLM 常見做法（多此一舉的功能）**
 
 ```python
 class PreferenceManager:
@@ -207,7 +207,7 @@ class PreferenceManager:
         pass
 ```
 
-**✅ What Should Happen (Just What Was Asked)**
+**✅ 正確做法（只做被要求的事）**
 
 ```python
 def save_preferences(db, user_id: int, preferences: dict):
@@ -218,17 +218,17 @@ def save_preferences(db, user_id: int, preferences: dict):
     )
 ```
 
-**Add later if needed:** Caching (when performance matters), validation (when bad data appears), merging (when requirement emerges).
+**之後若有需要再加：** 快取（當效能出現瓶頸時）、驗證（當出現髒資料時）、合併（當需求出現時）。
 
 ---
 
-## 3. Surgical Changes
+## 3. 精準修改
 
-### Example 1: Drive-by Refactoring
+### 範例一：順手重構
 
-**User Request:** "Fix the bug where empty emails crash the validator"
+**使用者需求：**「修正空白 Email 造成驗證器崩潰的 bug」
 
-**❌ What LLMs Do (Too Much)**
+**❌ LLM 常見做法（改太多）**
 
 ```diff
   def validate_user(user_data):
@@ -260,13 +260,13 @@ def save_preferences(db, user_id: int, preferences: dict):
       return True
 ```
 
-**Problems:**
-- "Improved" email validation beyond the bug fix
-- Added username validation nobody asked for
-- Changed comments
-- Added docstring
+**問題所在：**
+- 超出 bug 修正範圍，「改善」了 Email 驗證邏輯
+- 新增了沒人要求的使用者名稱驗證
+- 更動了既有的註解
+- 額外加入 docstring
 
-**✅ What Should Happen (Surgical)**
+**✅ 正確做法（精準修改）**
 
 ```diff
   def validate_user(user_data):
@@ -288,13 +288,13 @@ def save_preferences(db, user_id: int, preferences: dict):
       return True
 ```
 
-**Only changed:** The specific lines that fix empty email handling.
+**只修改了：** 直接修正空白 Email 處理的那幾行。
 
-### Example 2: Style Drift
+### 範例二：風格漂移
 
-**User Request:** "Add logging to the upload function"
+**使用者需求：**「為上傳函式加入日誌記錄」
 
-**❌ What LLMs Do (Reformat Everything)**
+**❌ LLM 常見做法（把所有東西都重新格式化）**
 
 ```diff
 - def upload_file(file_path, destination):

@@ -1,171 +1,171 @@
-# Karpathy-Inspired Claude Code Guidelines
+# Karpathy 啟發的 Claude Code 開發準則
 
-> Check out my new project [Multica](https://github.com/multica-ai/multica) — an open-source platform for running and managing coding agents with reusable skills.
+> 歡迎看看我的新專案 [Multica](https://github.com/multica-ai/multica) — 一個用於執行與管理程式碼代理的開源平台，支援可重複使用的技能。
 >
-> Follow me on X: [https://x.com/jiayuan_jy](https://x.com/jiayuan_jy)
+> 在 X 上追蹤我：[https://x.com/jiayuan_jy](https://x.com/jiayuan_jy)
 
-A single `CLAUDE.md` file to improve Claude Code behavior, derived from [Andrej Karpathy's observations](https://x.com/karpathy/status/2015883857489522876) on LLM coding pitfalls.
+一份單一的 `CLAUDE.md` 檔案，用來改善 Claude Code 的行為，靈感來源於 [Andrej Karpathy 的觀察](https://x.com/karpathy/status/2015883857489522876)，針對 LLM 撰寫程式碼時常見的缺陷。
 
-English | [简体中文](./README.zh.md)
+繁體中文 | [简体中文](./README.zh.md) | [English](https://github.com/multica-ai/andrej-karpathy-skills#readme)
 
-## The Problems
+## 問題所在
 
-From Andrej's post:
+來自 Andrej 的貼文：
 
-> "The models make wrong assumptions on your behalf and just run along with them without checking. They don't manage their confusion, don't seek clarifications, don't surface inconsistencies, don't present tradeoffs, don't push back when they should."
+> 「模型會替你做出錯誤的假設，然後就這樣一路跑下去，完全不加以確認。它們不管理自己的困惑，不主動尋求釐清，不點出矛盾之處，不呈現取捨，也不在應該反駁時反駁。」
 
-> "They really like to overcomplicate code and APIs, bloat abstractions, don't clean up dead code... implement a bloated construction over 1000 lines when 100 would do."
+> 「它們非常喜歡把程式碼和 API 搞得過度複雜，堆砌抽象層，不清理廢棄程式碼⋯⋯明明 100 行就能解決，卻硬是搞出 1000 行的臃腫結構。」
 
-> "They still sometimes change/remove comments and code they don't sufficiently understand as side effects, even if orthogonal to the task."
+> 「它們有時候還是會把自己看不太懂的註解和程式碼當作副作用一起改掉或刪掉，哪怕這些內容跟當前任務完全無關。」
 
-## The Solution
+## 解決方案
 
-Four principles in one file that directly address these issues:
+一份檔案中包含四項原則，直接對應上述問題：
 
-| Principle | Addresses |
-|-----------|-----------|
-| **Think Before Coding** | Wrong assumptions, hidden confusion, missing tradeoffs |
-| **Simplicity First** | Overcomplication, bloated abstractions |
-| **Surgical Changes** | Orthogonal edits, touching code you shouldn't |
-| **Goal-Driven Execution** | Leverage through tests-first, verifiable success criteria |
+| 原則 | 解決的問題 |
+|------|-----------|
+| **動手前先思考** | 錯誤假設、隱藏的困惑、缺乏取捨分析 |
+| **簡單優先** | 過度複雜化、臃腫的抽象層 |
+| **精準修改** | 不必要的旁支修改、動到不該動的程式碼 |
+| **目標導向執行** | 透過測試先行與可驗證的成功標準來達成目標 |
 
-## The Four Principles in Detail
+## 四大原則詳解
 
-### 1. Think Before Coding
+### 1. 動手前先思考
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+**不要假設。不要隱藏困惑。主動呈現取捨。**
 
-LLMs often pick an interpretation silently and run with it. This principle forces explicit reasoning:
+LLM 常常悄悄選定某種解讀方式就直接執行。這項原則要求明確表達推理過程：
 
-- **State assumptions explicitly** — If uncertain, ask rather than guess
-- **Present multiple interpretations** — Don't pick silently when ambiguity exists
-- **Push back when warranted** — If a simpler approach exists, say so
-- **Stop when confused** — Name what's unclear and ask for clarification
+- **明確陳述假設** — 若有不確定之處，先詢問而非猜測
+- **提出多種解讀** — 有歧義時不要默默自行選定
+- **適時反駁** — 若有更簡單的方案，應主動說明
+- **遇到困惑就停下** — 說清楚哪裡不清楚，並請求釐清
 
-### 2. Simplicity First
+### 2. 簡單優先
 
-**Minimum code that solves the problem. Nothing speculative.**
+**用最少的程式碼解決問題，不做任何多餘的事。**
 
-Combat the tendency toward overengineering:
+對抗過度設計的傾向：
 
-- No features beyond what was asked
-- No abstractions for single-use code
-- No "flexibility" or "configurability" that wasn't requested
-- No error handling for impossible scenarios
-- If 200 lines could be 50, rewrite it
+- 不實作超出需求範圍的功能
+- 不為僅使用一次的程式碼建立抽象層
+- 不加入沒有被要求的「彈性」或「可設定性」
+- 不為不可能發生的情境加入錯誤處理
+- 若 200 行可以縮成 50 行，就重寫
 
-**The test:** Would a senior engineer say this is overcomplicated? If yes, simplify.
+**檢驗標準：** 資深工程師會說這太複雜了嗎？若會，就簡化。
 
-### 3. Surgical Changes
+### 3. 精準修改
 
-**Touch only what you must. Clean up only your own mess.**
+**只動必要的部分，只清理自己製造的問題。**
 
-When editing existing code:
+編輯既有程式碼時：
 
-- Don't "improve" adjacent code, comments, or formatting
-- Don't refactor things that aren't broken
-- Match existing style, even if you'd do it differently
-- If you notice unrelated dead code, mention it — don't delete it
+- 不「改善」相鄰的程式碼、註解或格式
+- 不重構沒有問題的東西
+- 沿用現有風格，即使你個人偏好不同
+- 若發現不相關的廢棄程式碼，提出來——但不要自行刪除
 
-When your changes create orphans:
+當你的修改造成孤立程式碼時：
 
-- Remove imports/variables/functions that YOUR changes made unused
-- Don't remove pre-existing dead code unless asked
+- 移除因「你的修改」而變得無用的 import、變數、函式
+- 不移除原本就存在的廢棄程式碼，除非被要求
 
-**The test:** Every changed line should trace directly to the user's request.
+**檢驗標準：** 每一行修改都應該能直接追溯至使用者的需求。
 
-### 4. Goal-Driven Execution
+### 4. 目標導向執行
 
-**Define success criteria. Loop until verified.**
+**定義成功標準，循環執行直到驗證通過。**
 
-Transform imperative tasks into verifiable goals:
+將命令式任務轉化為可驗證的目標：
 
-| Instead of... | Transform to... |
-|--------------|-----------------|
-| "Add validation" | "Write tests for invalid inputs, then make them pass" |
-| "Fix the bug" | "Write a test that reproduces it, then make it pass" |
-| "Refactor X" | "Ensure tests pass before and after" |
+| 原本的說法... | 轉化為... |
+|--------------|-----------|
+| 「加入驗證」 | 「為無效輸入撰寫測試，然後讓測試通過」 |
+| 「修復這個 bug」 | 「撰寫能重現此 bug 的測試，然後讓它通過」 |
+| 「重構 X」 | 「確保重構前後測試都能通過」 |
 
-For multi-step tasks, state a brief plan:
+對於多步驟任務，先陳述簡要計畫：
 
 ```
-1. [Step] → verify: [check]
-2. [Step] → verify: [check]
-3. [Step] → verify: [check]
+1. [步驟] → 驗證：[檢查項目]
+2. [步驟] → 驗證：[檢查項目]
+3. [步驟] → 驗證：[檢查項目]
 ```
 
-Strong success criteria let the LLM loop independently. Weak criteria ("make it work") require constant clarification.
+清晰的成功標準能讓 LLM 獨立循環執行。模糊的標準（「讓它跑起來」）則需要持續釐清。
 
-## Install
+## 安裝方式
 
-**Option A: Claude Code Plugin (recommended)**
+**方案 A：Claude Code 外掛（建議）**
 
-From within Claude Code, first add the marketplace:
+在 Claude Code 內，先新增市集來源：
 ```
 /plugin marketplace add forrestchang/andrej-karpathy-skills
 ```
 
-Then install the plugin:
+然後安裝外掛：
 ```
 /plugin install andrej-karpathy-skills@karpathy-skills
 ```
 
-This installs the guidelines as a Claude Code plugin, making the skill available across all your projects.
+這會將準則以 Claude Code 外掛形式安裝，讓該技能在所有專案中皆可使用。
 
-**Option B: CLAUDE.md (per-project)**
+**方案 B：CLAUDE.md（單一專案）**
 
-New project:
+全新專案：
 ```bash
 curl -o CLAUDE.md https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md
 ```
 
-Existing project (append):
+既有專案（附加模式）：
 ```bash
 echo "" >> CLAUDE.md
 curl https://raw.githubusercontent.com/forrestchang/andrej-karpathy-skills/main/CLAUDE.md >> CLAUDE.md
 ```
 
-## Using with Cursor
+## 搭配 Cursor 使用
 
-This repository includes a committed Cursor project rule ([`.cursor/rules/karpathy-guidelines.mdc`](.cursor/rules/karpathy-guidelines.mdc)) so the same guidelines apply when you open the project in Cursor. See **[CURSOR.md](CURSOR.md)** for setup, using the rule in other projects, and how this relates to Claude Code.
+本 repo 附有已提交的 Cursor 專案規則（[`.cursor/rules/karpathy-guidelines.mdc`](.cursor/rules/karpathy-guidelines.mdc)），在 Cursor 開啟專案時同樣套用這套準則。設定方式、在其他專案使用這條規則，以及它和 Claude Code 的關係，請見 **[CURSOR.md](CURSOR.md)**。
 
-## Key Insight
+## 核心洞見
 
-From Andrej:
+來自 Andrej：
 
-> "LLMs are exceptionally good at looping until they meet specific goals... Don't tell it what to do, give it success criteria and watch it go."
+> 「LLM 非常擅長循環執行，直到達成特定目標⋯⋯不要告訴它該做什麼，給它成功標準，然後看著它自己跑。」
 
-The "Goal-Driven Execution" principle captures this: transform imperative instructions into declarative goals with verification loops.
+「目標導向執行」原則正是在捕捉這個概念：將命令式指令轉化為帶有驗證循環的宣告式目標。
 
-## How to Know It's Working
+## 如何判斷準則是否生效
 
-These guidelines are working if you see:
+若出現以下現象，代表準則正在發揮作用：
 
-- **Fewer unnecessary changes in diffs** — Only requested changes appear
-- **Fewer rewrites due to overcomplication** — Code is simple the first time
-- **Clarifying questions come before implementation** — Not after mistakes
-- **Clean, minimal PRs** — No drive-by refactoring or "improvements"
+- **diff 中不必要的修改減少** — 只出現被要求的變更
+- **因過度複雜而重寫的次數減少** — 程式碼第一次就寫得夠簡潔
+- **釐清問題發生在實作之前** — 而非在出錯之後
+- **PR 簡潔乾淨** — 沒有順手重構或多餘的「改善」
 
-## Customization
+## 客製化
 
-These guidelines are designed to be merged with project-specific instructions. Add them to your existing `CLAUDE.md` or create a new one.
+這些準則設計為可與專案專屬指示合併使用。可加入你現有的 `CLAUDE.md`，或建立新檔案。
 
-For project-specific rules, add sections like:
+若要新增專案專屬規則，可加入如下段落：
 
 ```markdown
-## Project-Specific Guidelines
+## 專案專屬準則
 
-- Use TypeScript strict mode
-- All API endpoints must have tests
-- Follow the existing error handling patterns in `src/utils/errors.ts`
+- 使用 TypeScript strict 模式
+- 所有 API 端點都必須有測試
+- 遵循 `src/utils/errors.ts` 中現有的錯誤處理模式
 ```
 
-## Tradeoff Note
+## 取捨說明
 
-These guidelines bias toward **caution over speed**. For trivial tasks (simple typo fixes, obvious one-liners), use judgment — not every change needs the full rigor.
+這些準則偏向**謹慎而非速度**。對於瑣碎任務（簡單的錯字修正、顯而易見的一行修改），請自行判斷——並非每個修改都需要完整走過這套流程。
 
-The goal is reducing costly mistakes on non-trivial work, not slowing down simple tasks.
+目標是減少在非瑣碎工作上的高代價錯誤，而不是拖慢簡單任務的節奏。
 
-## License
+## 授權條款
 
 MIT

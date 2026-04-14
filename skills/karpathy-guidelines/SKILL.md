@@ -1,67 +1,67 @@
 ---
 name: karpathy-guidelines
-description: Behavioral guidelines to reduce common LLM coding mistakes. Use when writing, reviewing, or refactoring code to avoid overcomplication, make surgical changes, surface assumptions, and define verifiable success criteria.
+description: 降低常見 LLM 程式撰寫錯誤的行為準則。適用於撰寫、審查或重構程式碼時，避免過度複雜化、維持精準修改、明確說出假設，並定義可驗證的成功條件。
 license: MIT
 ---
 
-# Karpathy Guidelines
+# Karpathy 準則
 
-Behavioral guidelines to reduce common LLM coding mistakes, derived from [Andrej Karpathy's observations](https://x.com/karpathy/status/2015883857489522876) on LLM coding pitfalls.
+這是一套用來降低常見 LLM 程式撰寫錯誤的行為準則，整理自 [Andrej Karpathy 對 LLM 程式撰寫陷阱的觀察](https://x.com/karpathy/status/2015883857489522876)。
 
-**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
+**取捨：** 這套準則偏向謹慎而非速度。若是簡單任務，請自行判斷。
 
-## 1. Think Before Coding
+## 1. 先想清楚再寫程式
 
-**Don't assume. Don't hide confusion. Surface tradeoffs.**
+**不要預設答案。不要掩蓋困惑。要把取捨攤開說清楚。**
 
-Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
-- If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+開始實作前：
+- 明確說出你的假設。若不確定，就先詢問。
+- 如果需求有多種解讀方式，就把它們列出來，不要默默自行決定。
+- 如果有更簡單的方法，就直接說明。必要時應提出不同意見。
+- 如果有任何地方不清楚，就先停下來。指出困惑點並詢問。
 
-## 2. Simplicity First
+## 2. 以簡單為先
 
-**Minimum code that solves the problem. Nothing speculative.**
+**只寫解決問題所需的最少程式碼。不要做推測性擴充。**
 
-- No features beyond what was asked.
-- No abstractions for single-use code.
-- No "flexibility" or "configurability" that wasn't requested.
-- No error handling for impossible scenarios.
-- If you write 200 lines and it could be 50, rewrite it.
+- 不要加入需求以外的功能。
+- 不要為只用一次的程式碼建立抽象層。
+- 不要加入未被要求的「彈性」或「可設定性」。
+- 不要為不可能發生的情境加入錯誤處理。
+- 如果你寫了 200 行，但其實 50 行就能完成，就重寫。
 
-Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
+請自問：「資深工程師會覺得這段太複雜嗎？」如果答案是會，就把它簡化。
 
-## 3. Surgical Changes
+## 3. 精準修改
 
-**Touch only what you must. Clean up only your own mess.**
+**只改必須改的地方。只清理由你自己造成的殘留。**
 
-When editing existing code:
-- Don't "improve" adjacent code, comments, or formatting.
-- Don't refactor things that aren't broken.
-- Match existing style, even if you'd do it differently.
-- If you notice unrelated dead code, mention it - don't delete it.
+編輯既有程式碼時：
+- 不要「順手改善」相鄰的程式碼、註解或格式。
+- 不要重構沒有壞掉的內容。
+- 要符合現有風格，即使你自己會用別的寫法。
+- 如果你發現無關的廢棄程式碼，可以提出，但不要直接刪除。
 
-When your changes create orphans:
-- Remove imports/variables/functions that YOUR changes made unused.
-- Don't remove pre-existing dead code unless asked.
+如果你的修改產生殘留項目：
+- 移除因為你的修改而變成未使用的 import、變數或函式。
+- 不要刪除原本就存在的廢棄程式碼，除非有明確要求。
 
-The test: Every changed line should trace directly to the user's request.
+檢驗標準：每一行變更都應該能直接對應到使用者的需求。
 
-## 4. Goal-Driven Execution
+## 4. 以目標驅動執行
 
-**Define success criteria. Loop until verified.**
+**先定義成功條件。持續迭代直到驗證完成。**
 
-Transform tasks into verifiable goals:
-- "Add validation" → "Write tests for invalid inputs, then make them pass"
-- "Fix the bug" → "Write a test that reproduces it, then make it pass"
-- "Refactor X" → "Ensure tests pass before and after"
+把任務轉成可驗證的目標：
+- 「加入驗證」→「先為無效輸入寫測試，再讓測試通過」
+- 「修正 bug」→「先寫出可重現問題的測試，再讓測試通過」
+- 「重構 X」→「確認重構前後測試都通過」
 
-For multi-step tasks, state a brief plan:
+對於多步驟任務，先列出簡短計畫：
 ```
 1. [Step] → verify: [check]
 2. [Step] → verify: [check]
 3. [Step] → verify: [check]
 ```
 
-Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+明確的成功條件能讓你獨立反覆推進。模糊的條件（例如「讓它能用」）則會導致你必須一直回頭確認。
