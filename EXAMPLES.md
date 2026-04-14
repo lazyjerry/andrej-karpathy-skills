@@ -329,14 +329,14 @@ def save_preferences(db, user_id: int, preferences: dict):
           return False
 ```
 
-**Problems:**
-- Changed quote style ('' to "")
-- Added type hints nobody asked for
-- Added docstring
-- Reformatted whitespace
-- Changed boolean return logic
+**問題所在：**
+- 更改了引號風格（單引號改成雙引號）
+- 新增了沒人要求的型別提示
+- 加入 docstring
+- 重新整理了空白
+- 更改了布林回傳的逻輯
 
-**✅ What Should Happen (Match Existing Style)**
+**✅ 正確做法（沿用現有風格）**
 
 ```diff
 + import logging
@@ -363,58 +363,58 @@ def save_preferences(db, user_id: int, preferences: dict):
           return False
 ```
 
-**Matched:** Single quotes, no type hints, existing boolean pattern, spacing style.
+**沿用了：** 單引號、無型別提示、現有的布林回傳模式、空白糧排風格。
 
 ---
 
-## 4. Goal-Driven Execution
+## 4. 目標導向執行
 
-### Example 1: Vague vs. Verifiable
+### 範例一：模糋 VS. 可驗證
 
-**User Request:** "Fix the authentication system"
+**使用者需求：**「修正身份驗證系統」
 
-**❌ What LLMs Do (Vague Approach)**
-
-```
-I'll fix the authentication system by:
-1. Reviewing the code
-2. Identifying issues
-3. Making improvements
-4. Testing the changes
-
-[Proceeds to make changes without clear success criteria]
-```
-
-**✅ What Should Happen (Verifiable Goals)**
+**❌ LLM 常見做法（模糋方式）**
 
 ```
-To "fix authentication," I need to define success criteria. 
-What specific issue are we solving?
+我會透過以下方式修正身份驗證系統：
+1. 檢視程式碼
+2. 識別問題
+3. 進行改善
+4. 測試變更
 
-If the issue is "users stay logged in after password change":
-
-Plan:
-1. Write test: Change password → verify old session invalidated
-   Verify: Test fails (reproduces bug)
-
-2. Implement: Invalidate sessions on password change
-   Verify: Test passes
-
-3. Check edge cases: Multiple active sessions, concurrent changes
-   Verify: Additional tests pass
-
-4. Verify no regression: Existing auth tests still pass
-   Verify: Full test suite green
-
-Current test coverage for auth: [shows coverage]
-What's the specific auth issue you're seeing?
+｛從未定義清楚的成功標準就直接進行修改｝
 ```
 
-### Example 2: Multi-Step with Verification
+**✅ 正確做法（可驗證目標）**
 
-**User Request:** "Add rate limiting to the API"
+```
+「修正身份驗證」需要先定義成功標準。
+我們具體要解決的是什麼問題？
 
-**❌ What LLMs Do (All at Once)**
+若問題是「更改密碼後使用者仍能保持登入狀態」：
+
+計畫：
+1. 撰寫測試：更改密碼 → 驗證舊連線序列已失效
+   驗證：測試失敗（成功重現 Bug）
+
+2. 儲存實作：在更改密碼時使連線序列失效
+   驗證：測試透過
+
+3. 檢測邊界情況：多個活躍連線、並發更改
+   驗證：額外測試都透過
+
+4. 驗證無回歸問題：現有身份驗證測試仍全部通過
+   驗證：完整測試套件全部綠燈
+
+目前身份驗證測試覆蓋率：｛顯示覆蓋率｝
+你具體遇到的身份驗證問題是什麼？
+```
+
+### 範例二：多步驟並附驗證
+
+**使用者需求：**「為 API 加入限流功能」
+
+**❌ LLM 常見做法（一次到位）**
 
 ```python
 # Implements full rate limiting with Redis, multiple strategies,
@@ -422,40 +422,40 @@ What's the specific auth issue you're seeing?
 # No clear verification steps
 ```
 
-**✅ What Should Happen (Incremental with Verification)**
+**✅ 正確做法（逐步推進並附驗證）**
 
 ```
-Plan for rate limiting:
+限流實作計畫：
 
-1. Add basic in-memory rate limiting (single endpoint)
-   Verify: 
-   - Test: 100 requests → first 10 succeed, rest get 429
-   - Manual: curl endpoint 11 times, see rate limit error
+1. 加入基本的記憶體內限流（指定單一端點）
+   驗證：
+   - 測試：100 個請求 → 前 10 個成功，其餘回傳 429
+   - 手動：curl 端點 11 次，確認出現限流錯誤
 
-2. Extract to middleware (apply to all endpoints)
-   Verify:
-   - Test: Rate limits apply to /users and /posts
-   - Existing endpoint tests still pass
+2. 抽取為中間層（套用至所有端點）
+   驗證：
+   - 測試：/users 與 /posts 都有限流生效
+   - 現有端點測試仍全部通過
 
-3. Add Redis backend (for multi-server)
-   Verify:
-   - Test: Rate limit persists across app restarts
-   - Test: Two app instances share rate limit counter
+3. 加入 Redis 後端（支援多伺服器）
+   驗證：
+   - 測試：應用程式重啟後限流狀態仍持續
+   - 測試：兩個應用程式實例共用限流計數器
 
-4. Add configuration (rates per endpoint)
-   Verify:
-   - Test: /search allows 10/min, /users allows 100/min
-   - Config file parsed correctly
+4. 加入設置（每個端點獨立設置限流）
+   驗證：
+   - 測試：/search 允許 10 次/分鐘，/users 允許 100 次/分鐘
+   - 設定檔案解析正確
 
-Each step is independently verifiable and deployable.
-Start with step 1?
+每個步驟都可獨立驗證與部署。
+從第一步開始？
 ```
 
-### Example 3: Test-First Verification
+### 範例三：測試先行驗證
 
-**User Request:** "The sorting breaks when there are duplicate scores"
+**使用者需求：**「排序在有重複分數時會出錯」
 
-**❌ What LLMs Do (Fix Without Reproducing)**
+**❌ LLM 常見做法（未重現就直接修復）**
 
 ```python
 # Immediately changes sort logic without confirming the bug
@@ -463,7 +463,7 @@ def sort_scores(scores):
     return sorted(scores, key=lambda x: (-x['score'], x['name']))
 ```
 
-**✅ What Should Happen (Reproduce First)**
+**✅ 正確做法（先重現問題）**
 
 ```python
 # 1. First, write a test that reproduces the issue
@@ -495,28 +495,28 @@ def sort_scores(scores):
 
 ---
 
-## Anti-Patterns Summary
+## 反模式整理
 
-| Principle | Anti-Pattern | Fix |
-|-----------|-------------|-----|
-| Think Before Coding | Silently assumes file format, fields, scope | List assumptions explicitly, ask for clarification |
-| Simplicity First | Strategy pattern for single discount calculation | One function until complexity is actually needed |
-| Surgical Changes | Reformats quotes, adds type hints while fixing bug | Only change lines that fix the reported issue |
-| Goal-Driven | "I'll review and improve the code" | "Write test for bug X → make it pass → verify no regressions" |
+| 原則 | 反模式 | 正確做法 |
+|------|---------|----------|
+| 動手前先思考 | 默默假設檔案格式、欄位、範圍 | 明確列出假設，詢問以重新確認 |
+| 簡單優先 | 為單一折扣計算使用策略模式 | 一個函式就夠，屆真正需要時再增加複雜度 |
+| 精準修改 | 修復 bug 時順手更改引號、加入型別提示 | 只改直接解決回報問題的那幾行 |
+| 目標導向 | 「我會檢視並改善程式碼」 | 「撰寫 bug X 的測試 → 讓測試通過 → 驗證無回歸問題」 |
 
-## Key Insight
+## 核心洞見
 
-The "overcomplicated" examples aren't obviously wrong—they follow design patterns and best practices. The problem is **timing**: they add complexity before it's needed, which:
+那些「過度複雜」的範例並非明顯有誤—它們都遵循了設計模式與最佳實踐。問題在於「時機」：在需要之前就加入複雜度，這會：
 
-- Makes code harder to understand
-- Introduces more bugs
-- Takes longer to implement
-- Harder to test
+- 讓程式碼較難理解
+- 導入更多 Bug
+- 耗費更多實作時間
+- 測試較為困難
 
-The "simple" versions are:
-- Easier to understand
-- Faster to implement
-- Easier to test
-- Can be refactored later when complexity is actually needed
+「簡單」版本的明顯優勢：
+- 更易於理解
+- 實作更快
+- 測試更容易
+- 可在真正需要時再重構
 
-**Good code is code that solves today's problem simply, not tomorrow's problem prematurely.**
+**好的程式碼，是用最簡單的方式解決今天的問題，而不是提前解決明天的問題。**
